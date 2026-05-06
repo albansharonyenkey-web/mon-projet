@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Alban-Larm</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#a855f7">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">🎵</div>
+      <div>
+        <h1 id="app-title">ALBAN-LARM</h1>
+        <p class="date-today" id="date-today"></p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="meteo-widget" id="meteo-widget">
+        <span id="meteo-icon">⏳</span>
+        <span id="meteo-temp">--°</span>
+        <span id="meteo-ville">...</span>
+      </div>
+      <button class="btn-icon" id="btn-langue" onclick="ouvrirLangues()" title="Langue">🌍</button>
+      <button class="btn-icon" id="btn-profil" onclick="ouvrirProfil()" title="Profil">👤</button>
+      <button class="btn-icon" id="btn-stats" onclick="ouvrirStats()" title="Statistiques">📊</button>
+      <button class="btn-icon" id="btn-theme" onclick="toggleTheme()" title="Thème">🌙</button>
+    </div>
+  </header>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <span class="stat-number" id="stat-total">0</span>
+      <span class="stat-label" data-i18n="tasks">Tâches</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number" id="stat-done">0</span>
+      <span class="stat-label" data-i18n="done">Terminées</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number" id="stat-pending">0</span>
+      <span class="stat-label" data-i18n="pending">En attente</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number" id="stat-streak">0🔥</span>
+      <span class="stat-label" data-i18n="streak">Jours consécutifs</span>
+    </div>
+    <div class="stat-progress">
+      <div class="progress-label">
+        <span data-i18n="progress">Progression du jour</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IA ASSISTANT BAR -->
+  <div class="ia-bar">
+    <div class="ia-icon">🤖</div>
+    <input type="text" id="ia-input" data-i18n-placeholder="ia_placeholder" placeholder='Ex: "Aller à la salle demain à 7h avec Fally Ipupa"' onkeydown="if(event.key==='Enter') traiterIA()">
+    <button class="btn-ia" onclick="traiterIA()" data-i18n="ia_btn">Créer avec l'IA</button>
+  </div>
+
+  <div class="main-layout">
+
+    <!-- FORMULAIRE -->
+    <div class="form-panel">
+      <h2 class="panel-title" data-i18n="new_task">Nouvelle tâche</h2>
+
+      <div class="form-group">
+        <label data-i18n="task_name">Tâche</label>
+        <input type="text" id="tache" data-i18n-placeholder="task_placeholder" placeholder="Que dois-tu faire ?">
+      </div>
+
+      <div class="form-group">
+        <label data-i18n="time">Heure</label>
+        <input type="time" id="heure">
+      </div>
+
+      <div class="form-group">
+        <label data-i18n="date">Date</label>
+        <input type="date" id="date">
+      </div>
+
+      <div class="form-group">
+        <label data-i18n="repeat">Répétition</label>
+        <select id="repetition">
+          <option value="none">🚫 Aucune</option>
+          <option value="daily">📅 Tous les jours</option>
+          <option value="weekly">📆 Chaque semaine</option>
+          <option value="weekdays">💼 Jours ouvrables (Lun-Ven)</option>
+          <option value="weekend">🎉 Week-end</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label data-i18n="category">Catégorie</label>
+        <select id="categorie">
+          <option value="travail">💼 Travail</option>
+          <option value="sport">🏋️ Sport</option>
+          <option value="perso">🏠 Personnel</option>
+          <option value="sante">❤️ Santé</option>
+          <option value="etudes">📚 Études</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label data-i18n="priority">Priorité</label>
+        <div class="priority-group">
+          <label class="priority-btn">
+            <input type="radio" name="priorite" value="urgent"> 🔴 Urgent
+          </label>
+          <label class="priority-btn">
+            <input type="radio" name="priorite" value="normal" checked> 🟡 Normal
+          </label>
+          <label class="priority-btn">
+            <input type="radio" name="priorite" value="faible"> 🟢 Faible
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label data-i18n="artist">Artiste pour l'alarme</label>
+        <select id="artiste">
+          <option value="ameka zrai">🎤 Ameka Zrai</option>
+          <option value="fally ipupa">🎤 Fally Ipupa</option>
+          <option value="himra">🎤 Himra</option>
+          <option value="didi b">🎤 Didi B</option>
+          <option value="joachim migos">🎤 Joachim Migos</option>
+          <option value="dopelym">🎤 Dopelym</option>
+          <option value="jeune lion">🎤 Jeune Lion</option>
+          <option value="tripa gninnin">🎤 Tripa Gninnin</option>
+          <option value="tiakola">🎤 Tiakola</option>
+          <option value="gazo">🎤 Gazo</option>
+          <option value="la mano">🎤 La Mano</option>
+          <option value="travis scott">🎤 Travis Scott</option>
+          <option value="wizkid">🎤 Wizkid</option>
+          <option value="amapiano">🎵 Amapiano (Sons)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label data-i18n="note">Note (optionnel)</label>
+        <textarea id="note" placeholder="Ajoute une note..." rows="2"></textarea>
+      </div>
+
+      <button class="btn-add" onclick="ajouterTache()" data-i18n="add_task">Ajouter la tâche ➕</button>
+
+      <!-- PARTAGE -->
+      <button class="btn-share" onclick="partagerPlanning()" data-i18n="share">📤 Partager mon planning</button>
+    </div>
+
+    <!-- LISTE DES TÂCHES -->
+    <div class="tasks-panel">
+
+      <!-- Onglets vue -->
+      <div class="vue-tabs">
+        <button class="vue-tab active" onclick="changerVue('liste', this)" data-i18n="list_view">Liste</button>
+        <button class="vue-tab tab-calendrier" onclick="changerVue('calendrier', this)" data-i18n="cal_view">Calendrier</button>
+        <button class="vue-tab" onclick="changerVue('playlist', this)" data-i18n="playlist_view">Playlist</button>
+        <button class="vue-tab" onclick="changerVue('historique', this)" data-i18n="history_view">Historique</button>
+      </div>
+
+      <!-- VUE LISTE -->
+      <div id="vue-liste">
+        <div class="filters">
+          <button class="filter-btn active" onclick="filtrer('tous', this)" data-i18n="all">Tous</button>
+          <button class="filter-btn" onclick="filtrer('urgent', this)">🔴 Urgents</button>
+          <button class="filter-btn" onclick="filtrer('en-cours', this)" data-i18n="ongoing">⏳ En cours</button>
+          <button class="filter-btn" onclick="filtrer('done', this)" data-i18n="completed">✅ Terminés</button>
+        </div>
+        <div class="search-box">
+          <input type="text" id="recherche" data-i18n-placeholder="search_placeholder" placeholder="🔍 Rechercher une tâche..." oninput="rechercherTaches()">
+        </div>
+        <div id="liste-taches">
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <p data-i18n="no_task">Aucune tâche pour l'instant</p>
+            <span data-i18n="add_first">Ajoute ta première tâche !</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- VUE CALENDRIER -->
+      <div id="vue-calendrier" style="display:none">
+        <div class="cal-header">
+          <button onclick="changerMois(-1)">◀</button>
+          <span id="cal-titre"></span>
+          <button onclick="changerMois(1)">▶</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-detail" id="cal-detail"></div>
+      </div>
+
+      <!-- VUE PLAYLIST -->
+      <div id="vue-playlist" style="display:none">
+        <div class="playlist-header">
+          <h3 data-i18n="my_playlist">Ma Playlist par Catégorie</h3>
+        </div>
+        <div id="playlist-content"></div>
+      </div>
+
+      <!-- VUE HISTORIQUE -->
+      <div id="vue-historique" style="display:none">
+        <div class="history-header">
+          <h3 data-i18n="history_title">Historique des tâches</h3>
+        </div>
+        <div id="historique-list"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LECTEUR SPOTIFY -->
+  <div class="spotify-player" id="spotify-container" style="display:none">
+    <div class="spotify-header">
+      <span>🎵 Alarme musicale</span>
+      <button onclick="fermerSpotify()">✕</button>
+    </div>
+    <iframe id="spotify-player" src="" width="100%" height="80" frameborder="0"
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- AUDIO ALARME (invisible) -->
+  <audio id="audio-alarme" preload="auto">
+    <source src="data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==" type="audio/wav">
+  </audio>
+
+  <!-- ===== MODALE MODIFICATION ===== -->
+  <div class="modal-overlay" id="modal-edit" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>✏️ Modifier la tâche</h2>
+        <button class="modal-close" onclick="fermerModal('modal-edit')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group"><label>Tâche</label><input type="text" id="edit-tache"></div>
+        <div class="form-group"><label>Heure</label><input type="time" id="edit-heure"></div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="edit-date">
+        </div>
+        <div class="form-group">
+          <label>Répétition</label>
+          <select id="edit-repetition">
+            <option value="none">🚫 Aucune</option>
+            <option value="daily">📅 Tous les jours</option>
+            <option value="weekly">📆 Chaque semaine</option>
+            <option value="weekdays">💼 Jours ouvrables</option>
+            <option value="weekend">🎉 Week-end</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Catégorie</label>
+          <select id="edit-categorie">
+            <option value="travail">💼 Travail</option>
+            <option value="sport">🏋️ Sport</option>
+            <option value="perso">🏠 Personnel</option>
+            <option value="sante">❤️ Santé</option>
+            <option value="etudes">📚 Études</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Priorité</label>
+          <div class="priority-group">
+            <label class="priority-btn"><input type="radio" name="edit-priorite" value="urgent"> 🔴 Urgent</label>
+            <label class="priority-btn"><input type="radio" name="edit-priorite" value="normal" checked> 🟡 Normal</label>
+            <label class="priority-btn"><input type="radio" name="edit-priorite" value="faible"> 🟢 Faible</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Artiste</label>
+          <select id="edit-artiste">
+            <option value="ameka zrai">🎤 Ameka Zrai</option>
+            <option value="fally ipupa">🎤 Fally Ipupa</option>
+            <option value="himra">🎤 Himra</option>
+            <option value="didi b">🎤 Didi B</option>
+            <option value="joachim migos">🎤 Joachim Migos</option>
+            <option value="dopelym">🎤 Dopelym</option>
+            <option value="jeune lion">🎤 Jeune Lion</option>
+            <option value="tripa gninnin">🎤 Tripa Gninnin</option>
+            <option value="tiakola">🎤 Tiakola</option>
+            <option value="gazo">🎤 Gazo</option>
+            <option value="la mano">🎤 La Mano</option>
+            <option value="travis scott">🎤 Travis Scott</option>
+            <option value="wizkid">🎤 Wizkid</option>
+            <option value="amapiano">🎵 Amapiano (Sons)</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Note</label><textarea id="edit-note" rows="2"></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="fermerModal('modal-edit')">Annuler</button>
+        <button class="btn-save" onclick="sauvegarderModification()">💾 Sauvegarder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODALE PROFIL ===== -->
+  <div class="modal-overlay" id="modal-profil" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>👤 Mon Profil</h2>
+        <button class="modal-close" onclick="fermerModal('modal-profil')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="profil-avatar-section">
+          <div class="profil-avatar" id="profil-avatar-display">😊</div>
+          <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:6px;">Choisis ton avatar</p>
+          <div class="avatar-picker">
+            <span onclick="choisirAvatar('😊')">😊</span>
+            <span onclick="choisirAvatar('🎵')">🎵</span>
+            <span onclick="choisirAvatar('🔥')">🔥</span>
+            <span onclick="choisirAvatar('🎯')">🎯</span>
+            <span onclick="choisirAvatar('👑')">👑</span>
+            <span onclick="choisirAvatar('🦁')">🦁</span>
+            <span onclick="choisirAvatar('🚀')">🚀</span>
+            <span onclick="choisirAvatar('💎')">💎</span>
+          </div>
+        </div>
+        <div class="form-group"><label>Nom</label><input type="text" id="profil-nom" placeholder="Ton prénom"></div>
+        <div class="form-group"><label>Objectif du jour</label><input type="text" id="profil-objectif" placeholder="Ex: Finir 5 tâches aujourd'hui"></div>
+        <div class="form-group"><label>Ville (pour la météo)</label><input type="text" id="profil-ville" placeholder="Ex: Lomé, Paris, Kinshasa..."></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="fermerModal('modal-profil')">Annuler</button>
+        <button class="btn-save" onclick="sauvegarderProfil()">💾 Sauvegarder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODALE STATS ===== -->
+  <div class="modal-overlay" id="modal-stats" style="display:none">
+    <div class="modal modal-large">
+      <div class="modal-header">
+        <h2>📊 Mes Statistiques</h2>
+        <button class="modal-close" onclick="fermerModal('modal-stats')">✕</button>
+      </div>
+      <div class="modal-body" id="stats-body"></div>
+      <div class="modal-footer">
+        <button class="btn-save" onclick="fermerModal('modal-stats')">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODALE PARTAGE ===== -->
+  <div class="modal-overlay" id="modal-partage" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📤 Partager mon planning</h2>
+        <button class="modal-close" onclick="fermerModal('modal-partage')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-secondary);margin-bottom:16px;font-size:0.9rem;">Partage ton planning du jour avec tes amis :</p>
+        <div class="share-preview" id="share-preview"></div>
+        <div class="form-group" style="margin-top:16px;">
+          <label>Lien de partage</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="share-link" readonly>
+            <button class="btn-save" style="flex:0;padding:11px 16px;" onclick="copierLien()">📋</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;">
+        <button class="btn-cancel" onclick="fermerModal('modal-partage')">Fermer</button>
+        <button class="btn-whatsapp" onclick="partagerWhatsApp()">💬 WhatsApp</button>
+        <button class="btn-instagram" onclick="partagerInstagram()">📷 Instagram</button>
+        <button class="btn-snapchat" onclick="partagerSnapchat()">👻 Snapchat</button>
+        <button class="btn-tiktok" onclick="partagerTikTok()">🎵 TikTok</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODALE LANGUES ===== -->
+  <div class="modal-overlay" id="modal-langues" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🌍 Choisir la langue</h2>
+        <button class="modal-close" onclick="fermerModal('modal-langues')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="langue-grid">
+          <button class="langue-btn" onclick="changerLangue('fr')">🇫🇷 Français</button>
+          <button class="langue-btn" onclick="changerLangue('en')">🇬🇧 English</button>
+          <button class="langue-btn" onclick="changerLangue('ln')">🇨🇩 Lingala</button>
+          <button class="langue-btn" onclick="changerLangue('es')">🇪🇸 Español</button>
+          <button class="langue-btn" onclick="changerLangue('ee')">🇹🇬 Ewe</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lang.js"></script>
+  <script src="api-client.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
