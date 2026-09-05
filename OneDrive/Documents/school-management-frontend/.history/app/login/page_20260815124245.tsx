@@ -1,0 +1,100 @@
+"use client";
+
+import { useState } from "react";
+
+export default function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("http://localhost:8081/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Email ou mot de passe incorrect");
+      }
+
+      const data = await response.json();
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("role", data.role);
+
+      window.location.href = "/dashboard";
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Une erreur est survenue");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-background px-6">
+      <div className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-accent-cyan/10 blur-[120px]" />
+
+      <form
+        onSubmit={handleSubmit}
+        className="relative z-10 w-full max-w-sm rounded-2xl border border-white/10 bg-surface p-8"
+      >
+        <h1 className="font-display text-2xl font-semibold text-foreground">
+          Connexion
+        </h1>
+        <p className="mt-1 text-sm text-muted">
+          Accédez à votre espace de gestion scolaire
+        </p>
+
+        <div className="mt-6 flex flex-col gap-4">
+          <div>
+            <label className="mb-1.5 block font-mono text-xs text-muted">
+              EMAIL
+            </label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full rounded-lg border border-white/10 bg-background px-4 py-2.5 text-foreground outline-none focus:border-accent-cyan"
+              placeholder="vous@ecole.tg"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block font-mono text-xs text-muted">
+              MOT DE PASSE
+            </label>
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full rounded-lg border border-white/10 bg-background px-4 py-2.5 text-foreground outline-none focus:border-accent-cyan"
+              placeholder="••••••••"
+            />
+          </div>
+        </div>
+
+        {error && (
+          <p className="mt-4 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="mt-6 w-full rounded-full bg-accent-cyan py-2.5 font-medium text-background transition hover:bg-accent-cyan/90 disabled:opacity-50"
+        >
+          {loading ? "Connexion..." : "Se connecter"}
+        </button>
+      </form>
+    </div>
+  );
+}
